@@ -11,6 +11,7 @@ export const queryKeys = {
   },
   settings: {
     all: ['settings'] as const,
+    arca: ['settings', 'arca'] as const,
   },
   auth: {
     all: ['auth'] as const,

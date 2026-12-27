@@ -27,6 +27,10 @@ export const API_ERROR_CODES = {
   CLIENT_ARCHIVED: 'CLIENT_ARCHIVED',
   CONTACT_EMAIL_TAKEN: 'CONTACT_EMAIL_TAKEN',
   CONTACT_LIMIT_REACHED: 'CONTACT_LIMIT_REACHED',
+  SETTINGS_NOT_CONFIGURED: 'SETTINGS_NOT_CONFIGURED',
+  ARCA_CERTIFICATE_MISSING: 'ARCA_CERTIFICATE_MISSING',
+  ARCA_CERTIFICATE_EXPIRED: 'ARCA_CERTIFICATE_EXPIRED',
+  ARCA_ENV_NOT_SUPPORTED: 'ARCA_ENV_NOT_SUPPORTED',
 } as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES]
@@ -58,6 +62,10 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   CLIENT_ARCHIVED: 'El cliente está archivado. Desarchivalo para editarlo.',
   CONTACT_EMAIL_TAKEN: 'Ese email ya está cargado en este cliente.',
   CONTACT_LIMIT_REACHED: 'Llegaste al máximo de 20 contactos para este cliente.',
+  SETTINGS_NOT_CONFIGURED: 'Primero cargá tus datos fiscales.',
+  ARCA_CERTIFICATE_MISSING: 'Falta subir el certificado de ARCA.',
+  ARCA_CERTIFICATE_EXPIRED: 'El certificado de ARCA venció. Generá uno nuevo y subilo.',
+  ARCA_ENV_NOT_SUPPORTED: 'Por ahora solo se puede usar un certificado de homologación.',
 }
 
 function isApiErrorCode(code: string): code is ApiErrorCode {

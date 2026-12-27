@@ -5,8 +5,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ArcaConnectionCard } from '@/features/settings/components/ArcaConnectionCard'
 import { FiscalSettingsForm } from '@/features/settings/components/FiscalSettingsForm'
-import { useSettings } from '@/features/settings/queries'
+import { useArcaSettings, useSettings } from '@/features/settings/queries'
 import type { ArcaEnv } from '@/features/settings/types'
 import { getErrorMessage } from '@/lib/errors'
 
@@ -30,6 +31,7 @@ function FormSkeleton() {
 
 export function SettingsPage() {
   const { data, error, isPending, refetch } = useSettings()
+  const arca = useArcaSettings(Boolean(data))
 
   return (
     <>
@@ -65,6 +67,14 @@ export function SettingsPage() {
                 {isPending ? <FormSkeleton /> : <FiscalSettingsForm settings={data ?? null} />}
               </CardContent>
             </Card>
+          )}
+          {data && (
+            <ArcaConnectionCard
+              data={arca.data}
+              isPending={arca.isPending}
+              error={arca.error}
+              onRetry={() => void arca.refetch()}
+            />
           )}
         </section>
         <Card className="env-card">
