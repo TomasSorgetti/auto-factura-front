@@ -1,0 +1,30 @@
+import type { InvoiceDetail, InvoiceInput, InvoiceList, InvoiceListParams } from '@/features/invoices/types'
+import { api } from '@/lib/api'
+
+export const INVOICES_PAGE_SIZE = 50
+
+function invoicePath(id: string): string {
+  return `/admin/invoices/${encodeURIComponent(id)}`
+}
+
+export function listInvoices(params: InvoiceListParams, signal?: AbortSignal) {
+  const query = new URLSearchParams({
+    limit: String(INVOICES_PAGE_SIZE),
+    offset: String((params.page - 1) * INVOICES_PAGE_SIZE),
+  })
+  if (params.status !== 'all') query.set('status', params.status)
+  if (params.kind !== 'all') query.set('kind', params.kind)
+  return api.get<InvoiceList>(`/admin/invoices?${query.toString()}`, { signal })
+}
+
+export function getInvoice(id: string, signal?: AbortSignal) {
+  return api.get<InvoiceDetail>(invoicePath(id), { signal })
+}
+
+export function createInvoice(input: InvoiceInput) {
+  return api.post<InvoiceDetail>('/admin/invoices', { body: input })
+}
+
+export function updateInvoice(id: string, input: InvoiceInput) {
+  return api.put<InvoiceDetail>(invoicePath(id), { body: input })
+}

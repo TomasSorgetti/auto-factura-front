@@ -9,7 +9,13 @@ export function AdminLayout() {
   const { pathname } = useLocation()
   const isClient = pathname.startsWith('/app/clients')
   const detail = isClient && pathname.split('/').filter(Boolean).length > 2
-  const section = isClient ? 'Clientes' : pathname.startsWith('/app/settings') ? 'Configuración' : 'Inicio'
+  const section = isClient
+    ? 'Clientes'
+    : pathname.startsWith('/app/invoices')
+      ? 'Facturas'
+      : pathname.startsWith('/app/settings')
+        ? 'Configuración'
+        : 'Inicio'
   return (
     <TooltipProvider>
       <SidebarProvider className="app-shell">

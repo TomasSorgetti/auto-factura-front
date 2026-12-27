@@ -1,10 +1,16 @@
 import type { ClientListParams } from '@/features/clients/types'
+import type { InvoiceListParams } from '@/features/invoices/types'
 
 export const queryKeys = {
   clients: {
     all: ['clients'] as const,
     list: (params: ClientListParams) => ['clients', 'list', params] as const,
     detail: (id: string) => ['clients', 'detail', id] as const,
+  },
+  invoices: {
+    all: ['invoices'] as const,
+    list: (params: InvoiceListParams) => ['invoices', 'list', params] as const,
+    detail: (id: string) => ['invoices', 'detail', id] as const,
   },
   health: {
     all: ['health'] as const,

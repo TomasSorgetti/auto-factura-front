@@ -31,6 +31,16 @@ export const API_ERROR_CODES = {
   ARCA_CERTIFICATE_MISSING: 'ARCA_CERTIFICATE_MISSING',
   ARCA_CERTIFICATE_EXPIRED: 'ARCA_CERTIFICATE_EXPIRED',
   ARCA_ENV_NOT_SUPPORTED: 'ARCA_ENV_NOT_SUPPORTED',
+  INVOICE_NOT_EDITABLE: 'INVOICE_NOT_EDITABLE',
+  INVOICE_NOT_EMITTABLE: 'INVOICE_NOT_EMITTABLE',
+  INVOICE_NOT_ISSUED: 'INVOICE_NOT_ISSUED',
+  INVOICE_FULLY_CREDITED: 'INVOICE_FULLY_CREDITED',
+  CREDIT_NOTE_EXCEEDS_BALANCE: 'CREDIT_NOTE_EXCEEDS_BALANCE',
+  CREDIT_NOTE_ENV_MISMATCH: 'CREDIT_NOTE_ENV_MISMATCH',
+  CREDIT_NOTE_ISSUER_MISMATCH: 'CREDIT_NOTE_ISSUER_MISMATCH',
+  INVOICE_NO_RECIPIENTS: 'INVOICE_NO_RECIPIENTS',
+  INVOICE_STALE_STATE: 'INVOICE_STALE_STATE',
+  CLIENT_IN_USE: 'CLIENT_IN_USE',
 } as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES]
@@ -66,6 +76,16 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   ARCA_CERTIFICATE_MISSING: 'Falta subir el certificado de ARCA.',
   ARCA_CERTIFICATE_EXPIRED: 'El certificado de ARCA venció. Generá uno nuevo y subilo.',
   ARCA_ENV_NOT_SUPPORTED: 'Por ahora solo se puede usar un certificado de homologación.',
+  INVOICE_NOT_EDITABLE: 'Esta factura ya no se puede editar.',
+  INVOICE_NOT_EMITTABLE: 'Esta factura no se puede emitir en su estado actual.',
+  INVOICE_NOT_ISSUED: 'La factura todavía no está emitida.',
+  INVOICE_FULLY_CREDITED: 'La factura ya está cancelada por completo con notas de crédito.',
+  CREDIT_NOTE_EXCEEDS_BALANCE: 'La nota de crédito supera el saldo de la factura. Bajá el importe.',
+  CREDIT_NOTE_ENV_MISMATCH: 'La factura es de otro entorno de ARCA.',
+  CREDIT_NOTE_ISSUER_MISMATCH: 'La factura es de otro CUIT emisor.',
+  INVOICE_NO_RECIPIENTS: 'El cliente no tiene un contacto destinatario. Agregalo en su ficha.',
+  INVOICE_STALE_STATE: 'La factura cambió mientras la editabas. Recargá y probá de nuevo.',
+  CLIENT_IN_USE: 'El cliente tiene facturas: no se puede eliminar. Podés archivarlo.',
 }
 
 function isApiErrorCode(code: string): code is ApiErrorCode {

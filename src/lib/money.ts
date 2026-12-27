@@ -19,3 +19,9 @@ const wholePesos = new Intl.NumberFormat('es-AR', { style: 'currency', currency:
 export function formatWholeARS(cents: number): string {
   return wholePesos.format(cents / 100)
 }
+
+const plainAmount = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+export function formatCentsPlain(cents: number): string {
+  return plainAmount.format(cents / 100)
+}
