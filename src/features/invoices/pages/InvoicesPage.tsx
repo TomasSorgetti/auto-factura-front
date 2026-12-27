@@ -15,7 +15,6 @@ import {
   INVOICE_STATUS_LABELS,
   type InvoiceKind,
   type InvoiceListParams,
-  type InvoiceSummary,
 } from '@/features/invoices/types'
 
 const KIND_FILTER_LABELS: Record<InvoiceKind, string> = { invoice: 'Facturas', credit_note: 'Notas de crédito' }
@@ -31,12 +30,6 @@ function parseKind(value: string | null): InvoiceListParams['kind'] {
 function parsePage(value: string | null): number {
   const page = Number(value)
   return Number.isInteger(page) && page >= 1 ? page : 1
-}
-
-function invoiceRoute(invoice: InvoiceSummary): string {
-  const path = `/app/invoices/${encodeURIComponent(invoice.id)}`
-  const editable = invoice.status === 'draft' || (invoice.status === 'error' && invoice.formattedNumber === null)
-  return editable ? `${path}/edit` : path
 }
 
 export function InvoicesPage() {
@@ -93,7 +86,7 @@ export function InvoicesPage() {
         page={page}
         pageCount={pageCount}
         onPageChange={changePage}
-        onOpen={(invoice) => void navigate(invoiceRoute(invoice))}
+        onOpen={(invoice) => void navigate(`/app/invoices/${encodeURIComponent(invoice.id)}`)}
       />
     )
   }

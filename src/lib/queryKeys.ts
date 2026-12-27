@@ -11,6 +11,7 @@ export const queryKeys = {
     all: ['invoices'] as const,
     list: (params: InvoiceListParams) => ['invoices', 'list', params] as const,
     detail: (id: string) => ['invoices', 'detail', id] as const,
+    pdf: (id: string, version: string) => ['invoices', 'pdf', id, version] as const,
   },
   health: {
     all: ['health'] as const,

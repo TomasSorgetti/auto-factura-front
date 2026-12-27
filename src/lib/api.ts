@@ -91,12 +91,13 @@ async function doRefresh(): Promise<void> {
   throw error
 }
 
-async function send(
+async function fetchWithSession(
   method: string,
   path: string,
-  options: RequestOptions = {},
+  options: RequestOptions,
+  accept: string,
   retried = false,
-): Promise<unknown> {
+): Promise<Response> {
   const { body, signal } = options
   let res: Response
   try {
@@ -105,7 +106,7 @@ async function send(
       credentials: 'same-origin',
       signal,
       headers: {
-        Accept: 'application/json',
+        Accept: accept,
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -114,8 +115,7 @@ async function send(
     if (error instanceof DOMException && error.name === 'AbortError') throw error
     throw new ApiError(0, 'NETWORK_ERROR', 'network error')
   }
-  if (res.status === 204) return undefined
-  if (!res.ok) {
+  if (!res.ok && res.status !== 204) {
     const error = await parseError(res)
     if (path.startsWith('/admin/') && error.status === 401) {
       if (error.code === 'SESSION_INVALID') {
@@ -125,14 +125,25 @@ async function send(
           markSessionExpired()
         } else if (!isSessionKnownExpired()) {
           await refreshSession()
-          return send(method, path, options, true)
+          return fetchWithSession(method, path, options, accept, true)
         }
       }
     }
     throw error
   }
+  return res
+}
+
+async function send(method: string, path: string, options: RequestOptions = {}): Promise<unknown> {
+  const res = await fetchWithSession(method, path, options, 'application/json')
+  if (res.status === 204) return undefined
   const payload: unknown = await res.json().catch(() => undefined)
   return payload
+}
+
+async function blob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const res = await fetchWithSession('GET', path, options, 'application/pdf')
+  return await res.blob()
 }
 
 async function request<T>(method: string, path: string, options?: RequestOptions): Promise<T> {
@@ -159,4 +170,5 @@ export const api = {
   patch: <T>(path: string, options?: RequestOptions) => request<T>('PATCH', path, options),
   delete: (path: string, options?: RequestOptions) => requestVoid('DELETE', path, options),
   list,
+  blob,
 }

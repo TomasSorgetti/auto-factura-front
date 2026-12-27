@@ -28,3 +28,23 @@ export function createInvoice(input: InvoiceInput) {
 export function updateInvoice(id: string, input: InvoiceInput) {
   return api.put<InvoiceDetail>(invoicePath(id), { body: input })
 }
+
+export function emitInvoice(id: string) {
+  return api.post<InvoiceDetail>(`${invoicePath(id)}/emit`)
+}
+
+export function sendInvoice(id: string) {
+  return api.post<InvoiceDetail>(`${invoicePath(id)}/send`)
+}
+
+export function createCreditNote(id: string) {
+  return api.post<InvoiceDetail>(`${invoicePath(id)}/credit-note`)
+}
+
+export function deleteInvoice(id: string) {
+  return api.delete(invoicePath(id))
+}
+
+export function getInvoicePdf(id: string, signal?: AbortSignal) {
+  return api.blob(`${invoicePath(id)}/pdf`, { signal })
+}

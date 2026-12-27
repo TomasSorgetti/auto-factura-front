@@ -41,10 +41,14 @@ function toFormValues(invoice: InvoiceDetail): InvoiceFormValues {
   }
 }
 
-function BackButton() {
+function detailPath(id: string): string {
+  return `/app/invoices/${encodeURIComponent(id)}`
+}
+
+function BackButton({ to }: { to: string }) {
   return (
     <Button variant="outline" asChild>
-      <Link to="/app/invoices">
+      <Link to={to}>
         <ArrowLeft aria-hidden="true" />
         Volver
       </Link>
@@ -58,12 +62,12 @@ function NewInvoiceEditor() {
 
   async function save(input: InvoiceInput) {
     const invoice = await create.mutateAsync(input)
-    await navigate(`/app/invoices/${encodeURIComponent(invoice.id)}/edit`, { replace: true })
+    await navigate(detailPath(invoice.id), { replace: true })
   }
 
   return (
     <>
-      <PageHeader title="Nueva factura" actions={<BackButton />} />
+      <PageHeader title="Nueva factura" actions={<BackButton to="/app/invoices" />} />
       <InvoiceForm
         defaultValues={newInvoiceValues()}
         lockClient={false}
@@ -78,6 +82,7 @@ function NewInvoiceEditor() {
 function ExistingInvoiceEditor({ id }: { id: string }) {
   const invoice = useInvoice(id)
   const update = useUpdateInvoice(id)
+  const navigate = useNavigate()
 
   if (invoice.isPending) return <ListSkeleton />
   if (!invoice.data) return <ErrorState error={invoice.error} onRetry={() => void invoice.refetch()} />
@@ -100,6 +105,7 @@ function ExistingInvoiceEditor({ id }: { id: string }) {
 
   async function save(input: InvoiceInput) {
     await update.mutateAsync(input)
+    await navigate(detailPath(id))
   }
 
   return (
@@ -107,7 +113,7 @@ function ExistingInvoiceEditor({ id }: { id: string }) {
       <PageHeader
         title={isCreditNote ? 'Nota de crédito' : 'Editar borrador'}
         description={data.related ? `De la factura C ${data.related.formattedNumber}` : undefined}
-        actions={<BackButton />}
+        actions={<BackButton to={detailPath(id)} />}
       />
       <InvoiceForm
         defaultValues={toFormValues(data)}

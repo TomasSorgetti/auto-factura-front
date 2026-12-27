@@ -55,6 +55,11 @@ const pages: RouteObject[] = [
           import('@/features/invoices/pages/InvoiceEditorPage').then((m) => ({ Component: m.InvoiceEditorPage })),
       },
       {
+        path: 'invoices/:id',
+        lazy: () =>
+          import('@/features/invoices/pages/InvoiceDetailPage').then((m) => ({ Component: m.InvoiceDetailPage })),
+      },
+      {
         path: 'invoices/:id/edit',
         lazy: () =>
           import('@/features/invoices/pages/InvoiceEditorPage').then((m) => ({ Component: m.InvoiceEditorPage })),

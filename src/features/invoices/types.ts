@@ -29,6 +29,18 @@ export const INVOICE_ERROR_CODES = [
   'ARCA_UNAVAILABLE',
 ] as const
 export type InvoiceErrorCode = (typeof INVOICE_ERROR_CODES)[number]
+export const INVOICE_ERROR_MESSAGES: Record<InvoiceErrorCode, string> = {
+  ARCA_REJECTED: 'ARCA rechazó el comprobante. Revisá el detalle, corregí el borrador y volvé a emitir.',
+  ARCA_UNCONFIRMED:
+    'No pudimos confirmar si ARCA autorizó el comprobante. Reintentá: primero se consulta a ARCA y nunca se duplica.',
+  ARCA_AUTH_FAILED: 'ARCA rechazó el certificado. Revisalo en Configuración.',
+  ARCA_TICKET_PENDING: 'ARCA tiene una sesión abierta con este certificado. Reintentá en un rato.',
+  CERTIFICATE_MISSING: 'Falta el certificado de ARCA. Subilo en Configuración.',
+  NUMBER_TAKEN: 'Ese número ya lo usó otro comprobante en ARCA. Volvé a emitir para tomar el siguiente.',
+  DUE_DATE_PAST: 'El vencimiento quedó en el pasado. Editá el borrador y elegí otra fecha.',
+  SERIES_BLOCKED: 'Hay otro comprobante del mismo punto de venta sin confirmar. Resolvé ese primero.',
+  ARCA_UNAVAILABLE: 'ARCA no respondió. Reintentá la emisión en unos minutos.',
+}
 
 export type InvoiceItem = {
   position: number
@@ -107,3 +119,11 @@ export type InvoiceInput = {
   items: InvoiceItemInput[]
 }
 export type InvoiceListParams = { status: InvoiceStatus | 'all'; kind: InvoiceKind | 'all'; page: number }
+
+const PDF_PREFIXES: Record<InvoiceKind, string> = { invoice: 'factura-c', credit_note: 'nota-de-credito-c' }
+
+export function invoicePdfFilename(detail: InvoiceDetail): string {
+  return detail.formattedNumber
+    ? `${PDF_PREFIXES[detail.kind]}-${detail.formattedNumber}.pdf`
+    : `borrador-${detail.id.slice(0, 8)}.pdf`
+}
