@@ -17,6 +17,7 @@ import {
   type InvoiceListParams,
 } from '@/features/invoices/types'
 
+const REVIEW_OPTION = 'review'
 const KIND_FILTER_LABELS: Record<InvoiceKind, string> = { invoice: 'Facturas', credit_note: 'Notas de crédito' }
 
 function parseStatus(value: string | null): InvoiceListParams['status'] {
@@ -35,16 +36,29 @@ function parsePage(value: string | null): number {
 export function InvoicesPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const status = parseStatus(searchParams.get('status'))
+  const review = searchParams.get('review') === 'pending' ? 'pending' : undefined
+  const status = review ? 'all' : parseStatus(searchParams.get('status'))
   const kind = parseKind(searchParams.get('kind'))
   const page = parsePage(searchParams.get('page'))
-  const invoices = useInvoices({ status, kind, page })
+  const invoices = useInvoices({ status, kind, page, review })
 
-  function changeFilter(key: 'status' | 'kind', value: string) {
+  function changeKind(value: string) {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
-      if (value === 'all') next.delete(key)
-      else next.set(key, value)
+      if (value === 'all') next.delete('kind')
+      else next.set('kind', value)
+      next.delete('page')
+      return next
+    })
+  }
+
+  function changeStatus(value: string) {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete('status')
+      next.delete('review')
+      if (value === REVIEW_OPTION) next.set('review', 'pending')
+      else if (value !== 'all') next.set('status', value)
       next.delete('page')
       return next
     })
@@ -68,7 +82,7 @@ export function InvoicesPage() {
     </Button>
   )
   const pageCount = invoices.data ? Math.max(1, Math.ceil(invoices.data.total / INVOICES_PAGE_SIZE)) : 1
-  const isFiltered = status !== 'all' || kind !== 'all'
+  const isFiltered = review !== undefined || status !== 'all' || kind !== 'all'
 
   function renderList() {
     if (invoices.isPending) return <ListSkeleton />
@@ -96,12 +110,13 @@ export function InvoicesPage() {
       <PageHeader title="Facturas" description="Borradores, facturas emitidas y notas de crédito" actions={newInvoiceButton} />
       <section className="flex flex-col gap-4" aria-label="Listado de facturas">
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Select value={status} onValueChange={(value) => changeFilter('status', value)}>
+          <Select value={review ? REVIEW_OPTION : status} onValueChange={changeStatus}>
             <SelectTrigger className="w-full sm:w-56" aria-label="Estado">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos los estados</SelectItem>
+              <SelectItem value={REVIEW_OPTION}>Para revisar</SelectItem>
               {INVOICE_STATUSES.map((option) => (
                 <SelectItem key={option} value={option}>
                   {INVOICE_STATUS_LABELS[option]}
@@ -109,7 +124,7 @@ export function InvoicesPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={kind} onValueChange={(value) => changeFilter('kind', value)}>
+          <Select value={kind} onValueChange={changeKind}>
             <SelectTrigger className="w-full sm:w-64" aria-label="Tipo de comprobante">
               <SelectValue />
             </SelectTrigger>

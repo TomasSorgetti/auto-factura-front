@@ -1,4 +1,4 @@
-import { FileMinus, FileText, Mail, Pencil, Send, Trash2 } from 'lucide-react'
+import { Check, FileMinus, FileText, Mail, Pause, Pencil, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -6,18 +6,21 @@ import { ConfirmDialog } from '@/components/app/ConfirmDialog'
 import { Button } from '@/components/ui/button'
 import { InvoicePdfSheet } from '@/features/invoices/components/InvoicePdfSheet'
 import {
+  useApproveInvoice,
   useCreateCreditNote,
   useDeleteInvoice,
   useEmitInvoice,
+  useHoldInvoice,
   useSendInvoice,
 } from '@/features/invoices/queries'
 import { INVOICE_KIND_LABELS, type InvoiceDetail } from '@/features/invoices/types'
 import { useSettings } from '@/features/settings/queries'
 import { ApiError } from '@/lib/api'
+import { formatDateTime } from '@/lib/date'
 import { API_ERROR_CODES, getErrorMessage } from '@/lib/errors'
 import { formatARS } from '@/lib/money'
 
-type Confirmation = 'emit' | 'send' | 'creditNote' | 'delete'
+type Confirmation = 'approve' | 'hold' | 'emit' | 'send' | 'creditNote' | 'delete'
 
 function emitErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.code === API_ERROR_CODES.VALIDATION_FAILED && error.fields.dueDate) {
@@ -30,6 +33,8 @@ export function InvoiceActions({ detail }: { detail: InvoiceDetail }) {
   const navigate = useNavigate()
   const settings = useSettings()
   const emit = useEmitInvoice(detail.id)
+  const approve = useApproveInvoice(detail.id)
+  const hold = useHoldInvoice(detail.id)
   const send = useSendInvoice(detail.id)
   const creditNote = useCreateCreditNote(detail.id)
   const remove = useDeleteInvoice(detail.id)
@@ -39,6 +44,8 @@ export function InvoiceActions({ detail }: { detail: InvoiceDetail }) {
   const { capabilities } = detail
   const emitEnv = settings.data?.arcaEnv ?? detail.env
   const isRetry = detail.status === 'error' && detail.number !== null
+  const isRuleDraft = detail.status === 'draft' && detail.ruleId !== null
+  const emitLabel = isRuleDraft ? 'Emitir ahora' : 'Emitir'
 
   function close() {
     setConfirmation(null)
@@ -62,10 +69,22 @@ export function InvoiceActions({ detail }: { detail: InvoiceDetail }) {
           </Link>
         </Button>
       )}
+      {capabilities.canApprove && (
+        <Button onClick={() => setConfirmation('approve')}>
+          <Check aria-hidden="true" />
+          Aprobar
+        </Button>
+      )}
+      {capabilities.canHold && (
+        <Button variant="outline" onClick={() => setConfirmation('hold')}>
+          <Pause aria-hidden="true" />
+          Frenar
+        </Button>
+      )}
       {capabilities.canEmit && (
-        <Button onClick={() => setConfirmation('emit')}>
+        <Button variant={capabilities.canApprove ? 'outline' : 'default'} onClick={() => setConfirmation('emit')}>
           <Send aria-hidden="true" />
-          {isRetry ? 'Reintentar emisión' : 'Emitir'}
+          {isRetry ? 'Reintentar emisión' : emitLabel}
         </Button>
       )}
       <Button variant="outline" onClick={() => setPdfOpen(true)}>
@@ -95,6 +114,26 @@ export function InvoiceActions({ detail }: { detail: InvoiceDetail }) {
         </Button>
       )}
       <InvoicePdfSheet detail={detail} open={pdfOpen} onOpenChange={setPdfOpen} />
+      {detail.emitAt && (
+        <ConfirmDialog
+          open={confirmation === 'approve'}
+          onOpenChange={onOpenChange}
+          title="¿Aprobar la factura?"
+          description={`Se emite sola el ${formatDateTime(detail.emitAt)} por ${formatARS(detail.totalCents)}. Podés frenarla hasta ese momento.`}
+          confirmLabel="Aprobar"
+          pending={approve.isPending}
+          onConfirm={() => approve.mutate(undefined, { onSuccess: close, onError: showError })}
+        />
+      )}
+      <ConfirmDialog
+        open={confirmation === 'hold'}
+        onOpenChange={onOpenChange}
+        title="¿Frenar la emisión?"
+        description="Queda en borrador hasta que la apruebes o la emitas."
+        confirmLabel="Frenar"
+        pending={hold.isPending}
+        onConfirm={() => hold.mutate(undefined, { onSuccess: close, onError: showError })}
+      />
       <ConfirmDialog
         open={confirmation === 'emit'}
         onOpenChange={onOpenChange}

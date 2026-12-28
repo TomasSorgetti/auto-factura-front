@@ -11,6 +11,7 @@ import { InvoiceItemsCard } from '@/features/invoices/components/InvoiceItemsCar
 import { InvoiceRelationsCard } from '@/features/invoices/components/InvoiceRelationsCard'
 import { InvoiceStatusBadge } from '@/features/invoices/components/InvoiceStatusBadge'
 import { InvoiceSummaryCard } from '@/features/invoices/components/InvoiceSummaryCard'
+import { ScheduleNotice } from '@/features/invoices/components/ScheduleNotice'
 import { useInvoice } from '@/features/invoices/queries'
 import { INVOICE_ERROR_MESSAGES, INVOICE_KIND_LABELS, type InvoiceDetail } from '@/features/invoices/types'
 import { ApiError } from '@/lib/api'
@@ -77,10 +78,13 @@ function InvoiceView({ id }: { id: string }) {
       <PageHeader
         title={`${INVOICE_KIND_LABELS[data.kind]} ${data.formattedNumber ?? '(borrador)'}`}
         description={data.clientName}
-        badge={<InvoiceStatusBadge status={data.status} />}
+        badge={
+          <InvoiceStatusBadge status={data.status} fromRule={data.ruleId !== null} autoEmit={data.autoEmit} />
+        }
         actions={<InvoiceActions detail={data} />}
       />
       <InvoiceAlerts detail={data} />
+      <ScheduleNotice detail={data} />
       <div className="grid items-start gap-5 md:grid-cols-3">
         <div className="min-w-0 md:col-span-2">
           <InvoiceItemsCard detail={data} />

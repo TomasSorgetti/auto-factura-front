@@ -2,12 +2,14 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import {
+  approveInvoice,
   createCreditNote,
   createInvoice,
   deleteInvoice,
   emitInvoice,
   getInvoice,
   getInvoicePdf,
+  holdInvoice,
   listInvoices,
   sendInvoice,
   updateInvoice,
@@ -17,6 +19,7 @@ import { queryKeys } from '@/lib/queryKeys'
 
 const SAVED_MESSAGE = 'Guardamos el borrador.'
 const POLL_INTERVAL_MS = 3000
+const SCHEDULED_POLL_INTERVAL_MS = 15000
 
 export function useInvoices(params: InvoiceListParams) {
   return useQuery({
@@ -30,10 +33,12 @@ export function useInvoice(id: string) {
   return useQuery({
     queryKey: queryKeys.invoices.detail(id),
     queryFn: ({ signal }) => getInvoice(id, signal),
-    refetchInterval: (query) =>
-      query.state.data?.status === 'emitting' || query.state.data?.lastEmail?.status === 'pending'
-        ? POLL_INTERVAL_MS
-        : false,
+    refetchInterval: (query) => {
+      const data = query.state.data
+      if (data?.status === 'emitting' || data?.lastEmail?.status === 'pending') return POLL_INTERVAL_MS
+      if (data?.autoEmit && data.emitAt && Date.parse(data.emitAt) <= Date.now()) return SCHEDULED_POLL_INTERVAL_MS
+      return false
+    },
   })
 }
 
@@ -74,6 +79,14 @@ function useInvoiceAction(id: string, mutationFn: (id: string) => Promise<Invoic
 
 export function useEmitInvoice(id: string) {
   return useInvoiceAction(id, emitInvoice, 'Mandamos la factura a ARCA.')
+}
+
+export function useApproveInvoice(id: string) {
+  return useInvoiceAction(id, approveInvoice, 'Aprobamos la factura.')
+}
+
+export function useHoldInvoice(id: string) {
+  return useInvoiceAction(id, holdInvoice, 'Frenamos la emisión.')
 }
 
 export function useSendInvoice(id: string) {

@@ -12,7 +12,12 @@ const VARIANTS: Record<InvoiceStatus, ComponentProps<typeof Badge>['variant']> =
   voided: 'outline',
 }
 
-export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
+type InvoiceStatusBadgeProps = { status: InvoiceStatus; fromRule?: boolean; autoEmit?: boolean }
+
+export function InvoiceStatusBadge({ status, fromRule = false, autoEmit = false }: InvoiceStatusBadgeProps) {
+  if (status === 'draft' && fromRule) {
+    return <Badge variant={autoEmit ? 'outline' : 'default'}>{autoEmit ? 'Programada' : 'Para revisar'}</Badge>
+  }
   return (
     <Badge variant={VARIANTS[status]}>
       {status === 'emitting' && <Loader2 className="animate-spin" aria-hidden="true" />}

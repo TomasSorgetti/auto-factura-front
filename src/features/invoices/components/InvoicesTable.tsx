@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { InvoiceStatusBadge } from '@/features/invoices/components/InvoiceStatusBadge'
 import { INVOICE_KIND_LABELS, type InvoiceSummary } from '@/features/invoices/types'
-import { formatDate } from '@/lib/date'
+import { formatDate, formatDateTime } from '@/lib/date'
 import { formatARS } from '@/lib/money'
 
 function InvoiceNumber({ invoice }: { invoice: InvoiceSummary }) {
@@ -13,6 +13,15 @@ function InvoiceNumber({ invoice }: { invoice: InvoiceSummary }) {
       {invoice.env === 'homologation' && <Badge variant="outline">Prueba</Badge>}
     </span>
   )
+}
+
+function ScheduledAt({ invoice }: { invoice: InvoiceSummary }) {
+  if (invoice.status !== 'draft' || !invoice.autoEmit || !invoice.emitAt) return null
+  return <span className="block text-sm text-muted-foreground">Sale el {formatDateTime(invoice.emitAt)}</span>
+}
+
+function StatusBadge({ invoice }: { invoice: InvoiceSummary }) {
+  return <InvoiceStatusBadge status={invoice.status} fromRule={invoice.ruleId !== null} autoEmit={invoice.autoEmit} />
 }
 
 const COLUMNS: DataTableColumn<InvoiceSummary>[] = [
@@ -32,13 +41,22 @@ const COLUMNS: DataTableColumn<InvoiceSummary>[] = [
     header: 'Emisión',
     cell: ({ row }) => (row.original.issueDate ? formatDate(row.original.issueDate) : '-'),
   },
-  { accessorKey: 'dueDate', header: 'Vencimiento', cell: ({ row }) => formatDate(row.original.dueDate) },
+  {
+    accessorKey: 'dueDate',
+    header: 'Vencimiento',
+    cell: ({ row }) => (
+      <>
+        {formatDate(row.original.dueDate)}
+        <ScheduledAt invoice={row.original} />
+      </>
+    ),
+  },
   {
     accessorKey: 'totalCents',
     header: () => <span className="block text-right">Total</span>,
     cell: ({ row }) => <span className="block text-right tabular-nums">{formatARS(row.original.totalCents)}</span>,
   },
-  { accessorKey: 'status', header: 'Estado', cell: ({ row }) => <InvoiceStatusBadge status={row.original.status} /> },
+  { accessorKey: 'status', header: 'Estado', cell: ({ row }) => <StatusBadge invoice={row.original} /> },
 ]
 
 function InvoiceCard({ invoice }: { invoice: InvoiceSummary }) {
@@ -52,8 +70,9 @@ function InvoiceCard({ invoice }: { invoice: InvoiceSummary }) {
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="font-medium tabular-nums">{formatARS(invoice.totalCents)}</span>
-          <InvoiceStatusBadge status={invoice.status} />
+          <StatusBadge invoice={invoice} />
         </div>
+        <ScheduledAt invoice={invoice} />
       </CardContent>
     </Card>
   )

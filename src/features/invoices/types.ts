@@ -62,6 +62,9 @@ export type InvoiceSummary = {
   totalCents: number
   errorCode: InvoiceErrorCode | null
   createdAt: string
+  ruleId: string | null
+  emitAt: string | null
+  autoEmit: boolean
 }
 export type InvoiceList = { items: InvoiceSummary[]; total: number; limit: number; offset: number }
 export type InvoiceCapabilities = {
@@ -70,6 +73,8 @@ export type InvoiceCapabilities = {
   canDelete: boolean
   canSend: boolean
   canCreditNote: boolean
+  canApprove: boolean
+  canHold: boolean
 }
 export type InvoiceDetail = {
   id: string
@@ -109,6 +114,9 @@ export type InvoiceDetail = {
   remainingCents: number
   lastEmail: { status: 'pending' | 'sent' | 'failed'; sentAt: string | null; createdAt: string } | null
   capabilities: InvoiceCapabilities
+  ruleId: string | null
+  emitAt: string | null
+  autoEmit: boolean
 }
 export type InvoiceItemInput = { description: string; quantityMilli: number; unitPriceCents: number }
 export type InvoiceInput = {
@@ -118,7 +126,13 @@ export type InvoiceInput = {
   dueDate: string
   items: InvoiceItemInput[]
 }
-export type InvoiceListParams = { status: InvoiceStatus | 'all'; kind: InvoiceKind | 'all'; page: number; ruleId?: string }
+export type InvoiceListParams = {
+  status: InvoiceStatus | 'all'
+  kind: InvoiceKind | 'all'
+  page: number
+  ruleId?: string
+  review?: 'pending'
+}
 
 const PDF_PREFIXES: Record<InvoiceKind, string> = { invoice: 'factura-c', credit_note: 'nota-de-credito-c' }
 

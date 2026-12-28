@@ -90,7 +90,7 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   INVOICE_NO_RECIPIENTS: 'El cliente no tiene un contacto destinatario. Agregalo en su ficha.',
   INVOICE_STALE_STATE: 'La factura cambió mientras la editabas. Recargá y probá de nuevo.',
   CLIENT_IN_USE: 'El cliente tiene facturas o reglas: no se puede eliminar. Podés archivarlo.',
-  INVOICE_NOT_REVIEWABLE: 'Esta factura ya no tiene una emisión programada para cambiar. Recargá la página.',
+  INVOICE_NOT_REVIEWABLE: 'La factura cambió y ya no se puede aprobar ni frenar. Recargá la página.',
   RULE_IN_USE: 'La regla ya generó facturas: no se puede eliminar. Podés pausarla.',
   RULE_PAUSED: 'La regla está pausada. Activala para crear borradores.',
   RULE_RUN_TOO_EARLY: 'Ya creaste el borrador más próximo. El siguiente está a más de un mes.',

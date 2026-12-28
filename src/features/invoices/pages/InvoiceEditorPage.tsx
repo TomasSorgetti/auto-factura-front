@@ -118,7 +118,7 @@ function ExistingInvoiceEditor({ id }: { id: string }) {
       <InvoiceForm
         defaultValues={toFormValues(data)}
         clientLabel={data.clientName}
-        lockClient={isCreditNote}
+        lockClient={isCreditNote || data.ruleId !== null}
         onSubmit={save}
         submitLabel="Guardar cambios"
         pending={update.isPending}
