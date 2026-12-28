@@ -65,6 +65,22 @@ const pages: RouteObject[] = [
           import('@/features/invoices/pages/InvoiceEditorPage').then((m) => ({ Component: m.InvoiceEditorPage })),
       },
       {
+        path: 'rules',
+        lazy: () => import('@/features/rules/pages/RulesPage').then((m) => ({ Component: m.RulesPage })),
+      },
+      {
+        path: 'rules/new',
+        lazy: () => import('@/features/rules/pages/RuleEditorPage').then((m) => ({ Component: m.RuleEditorPage })),
+      },
+      {
+        path: 'rules/:id',
+        lazy: () => import('@/features/rules/pages/RuleDetailPage').then((m) => ({ Component: m.RuleDetailPage })),
+      },
+      {
+        path: 'rules/:id/edit',
+        lazy: () => import('@/features/rules/pages/RuleEditorPage').then((m) => ({ Component: m.RuleEditorPage })),
+      },
+      {
         path: 'settings',
         lazy: () => import('@/features/settings/pages/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
       },

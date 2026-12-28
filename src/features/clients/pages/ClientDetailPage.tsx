@@ -25,6 +25,7 @@ import {
   useUpdateClient,
   useUpdateContact,
 } from '@/features/clients/queries'
+import { ClientRulesCard } from '@/features/rules/components/ClientRulesCard'
 import type { ClientInput, Contact, ContactInput } from '@/features/clients/types'
 import { ApiError } from '@/lib/api'
 import { API_ERROR_CODES, getErrorMessage } from '@/lib/errors'
@@ -152,6 +153,7 @@ export function ClientDetailPage() {
         onEdit={(contact) => setContactDialog({ mode: 'edit', contact })}
         onDelete={setContactToDelete}
       />
+      <ClientRulesCard clientId={data.id} archived={archived} />
       <FormDialog open={editOpen} onOpenChange={setEditOpen} title="Editar cliente">
         <ClientForm
           defaultValues={{

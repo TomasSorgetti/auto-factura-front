@@ -14,6 +14,7 @@ export function listInvoices(params: InvoiceListParams, signal?: AbortSignal) {
   })
   if (params.status !== 'all') query.set('status', params.status)
   if (params.kind !== 'all') query.set('kind', params.kind)
+  if (params.ruleId) query.set('ruleId', params.ruleId)
   return api.get<InvoiceList>(`/admin/invoices?${query.toString()}`, { signal })
 }
 

@@ -118,7 +118,7 @@ export type InvoiceInput = {
   dueDate: string
   items: InvoiceItemInput[]
 }
-export type InvoiceListParams = { status: InvoiceStatus | 'all'; kind: InvoiceKind | 'all'; page: number }
+export type InvoiceListParams = { status: InvoiceStatus | 'all'; kind: InvoiceKind | 'all'; page: number; ruleId?: string }
 
 const PDF_PREFIXES: Record<InvoiceKind, string> = { invoice: 'factura-c', credit_note: 'nota-de-credito-c' }
 

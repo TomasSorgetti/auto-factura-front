@@ -41,6 +41,10 @@ export const API_ERROR_CODES = {
   INVOICE_NO_RECIPIENTS: 'INVOICE_NO_RECIPIENTS',
   INVOICE_STALE_STATE: 'INVOICE_STALE_STATE',
   CLIENT_IN_USE: 'CLIENT_IN_USE',
+  INVOICE_NOT_REVIEWABLE: 'INVOICE_NOT_REVIEWABLE',
+  RULE_IN_USE: 'RULE_IN_USE',
+  RULE_PAUSED: 'RULE_PAUSED',
+  RULE_RUN_TOO_EARLY: 'RULE_RUN_TOO_EARLY',
 } as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES]
@@ -85,7 +89,11 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   CREDIT_NOTE_ISSUER_MISMATCH: 'La factura es de otro CUIT emisor.',
   INVOICE_NO_RECIPIENTS: 'El cliente no tiene un contacto destinatario. Agregalo en su ficha.',
   INVOICE_STALE_STATE: 'La factura cambió mientras la editabas. Recargá y probá de nuevo.',
-  CLIENT_IN_USE: 'El cliente tiene facturas: no se puede eliminar. Podés archivarlo.',
+  CLIENT_IN_USE: 'El cliente tiene facturas o reglas: no se puede eliminar. Podés archivarlo.',
+  INVOICE_NOT_REVIEWABLE: 'Esta factura ya no tiene una emisión programada para cambiar. Recargá la página.',
+  RULE_IN_USE: 'La regla ya generó facturas: no se puede eliminar. Podés pausarla.',
+  RULE_PAUSED: 'La regla está pausada. Activala para crear borradores.',
+  RULE_RUN_TOO_EARLY: 'Ya creaste el borrador más próximo. El siguiente está a más de un mes.',
 }
 
 function isApiErrorCode(code: string): code is ApiErrorCode {

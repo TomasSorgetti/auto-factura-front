@@ -6,7 +6,9 @@ const dateTimeFormatter = new Intl.DateTimeFormat('es-AR', {
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
+  timeZone: 'America/Argentina/Buenos_Aires',
 })
+const monthFormatter = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric' })
 
 export function formatDate(iso: string): string {
   return dateFormatter.format(new Date(iso + 'T00:00:00'))
@@ -17,7 +19,11 @@ export function formatInstantDate(iso: string): string {
 }
 
 export function formatDateTime(iso: string): string {
-  return dateTimeFormatter.format(new Date(iso))
+  return dateTimeFormatter.format(new Date(iso)).replace(',', '')
+}
+
+export function formatMonth(iso: string): string {
+  return monthFormatter.format(new Date(iso + 'T00:00:00'))
 }
 
 export function toISODate(date: Date): string {
