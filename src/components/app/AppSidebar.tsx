@@ -1,4 +1,4 @@
-import { FileText, LayoutDashboard, LogOut, Repeat, Settings2, UserRound, Users } from 'lucide-react'
+import { FileText, LayoutDashboard, LogOut, Repeat, ScrollText, Settings2, UserRound, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLogout, useMe } from '@/features/auth/queries'
@@ -21,6 +21,7 @@ const sections = [
   { title: 'Clientes', path: '/app/clients', icon: Users },
   { title: 'Facturas', path: '/app/invoices', icon: FileText },
   { title: 'Recurrentes', path: '/app/rules', icon: Repeat },
+  { title: 'Logs', path: '/app/logs', icon: ScrollText },
   { title: 'Configuración', path: '/app/settings', icon: Settings2 },
 ]
 

@@ -81,6 +81,10 @@ const pages: RouteObject[] = [
         lazy: () => import('@/features/rules/pages/RuleEditorPage').then((m) => ({ Component: m.RuleEditorPage })),
       },
       {
+        path: 'logs',
+        lazy: () => import('@/features/logs/pages/LogsPage').then((m) => ({ Component: m.LogsPage })),
+      },
+      {
         path: 'settings',
         lazy: () => import('@/features/settings/pages/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
       },

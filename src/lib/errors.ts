@@ -45,6 +45,7 @@ export const API_ERROR_CODES = {
   RULE_IN_USE: 'RULE_IN_USE',
   RULE_PAUSED: 'RULE_PAUSED',
   RULE_RUN_TOO_EARLY: 'RULE_RUN_TOO_EARLY',
+  JOB_NOT_RETRYABLE: 'JOB_NOT_RETRYABLE',
 } as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES]
@@ -94,6 +95,7 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   RULE_IN_USE: 'La regla ya generó facturas: no se puede eliminar. Podés pausarla.',
   RULE_PAUSED: 'La regla está pausada. Activala para crear borradores.',
   RULE_RUN_TOO_EARLY: 'Ya creaste el borrador más próximo. El siguiente está a más de un mes.',
+  JOB_NOT_RETRYABLE: 'Esta tarea no se puede reintentar.',
 }
 
 function isApiErrorCode(code: string): code is ApiErrorCode {
